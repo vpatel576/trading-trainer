@@ -1,0 +1,139 @@
+{
+ "version": 2,
+ "date": "2026-12-22",
+ "drills": [
+  {
+   "id": "d37",
+   "t": "TCA",
+   "c": "Arrival price measures total cost vs the decision moment; VWAP measures execution vs the day's average. A good VWAP fill can still be a bad trade if you waited.",
+   "q": "You beat VWAP by 3bp but the stock ran 80bp between PM decision and your first fill. Head of trading asks how the trade went. Answer?",
+   "o": [
+    "Great \u2014 beat VWAP",
+    "Poor \u2014 implementation shortfall vs arrival is ~77bp; VWAP hides the delay cost",
+    "Average \u2014 benchmarks cancel out",
+    "Unknowable without close price"
+   ],
+   "a": 1,
+   "e": "Arrival/IS is the honest benchmark for alpha-driven orders. Report both, lead with shortfall."
+  },
+  {
+   "id": "d38",
+   "t": "ETF Trading",
+   "c": "ETF liquidity is derived: creation/redemption lets market makers hedge in the basket, so an ETF can trade far more than its screen volume.",
+   "q": "PM wants $8M of a bond ETF showing 40k shares/day screen volume. First move?",
+   "o": [
+    "Decline \u2014 too illiquid",
+    "RFQ to 3-4 market makers / APs; price will reflect basket liquidity, not screen volume",
+    "Work a VWAP all week",
+    "Buy the underlying bonds yourself"
+   ],
+   "a": 1,
+   "e": "Screen volume understates ETF liquidity. Competing RFQs reveal true cost vs NAV/iNAV."
+  },
+  {
+   "id": "d39",
+   "t": "Fixed Income",
+   "c": "In FI, dealers quote off axes and inventory. Showing size and direction to many dealers leaks information and moves the level against you.",
+   "q": "You need to sell $12M of an off-the-run corporate. Best protocol?",
+   "o": [
+    "Blast RFQ to 12 dealers",
+    "Quietly sound out 3-4 dealers likely axed, stagger, keep size vague until level is firm",
+    "Post offer on all-to-all first",
+    "Call the issuer"
+   ],
+   "a": 1,
+   "e": "Information leakage is the FI trader's tax. Fewer, targeted inquiries protect the level."
+  },
+  {
+   "id": "d40",
+   "t": "Block Trading",
+   "c": "A natural cross (another institution on the other side) saves spread and impact for both. Block desks and crossing networks exist to find it without signaling.",
+   "q": "600k shares to buy, 2M ADV, no urgency. A broker hints at a natural seller of 500k near midpoint. Take it?",
+   "o": [
+    "No \u2014 always work algos",
+    "Yes, if price is at/inside spread and you can verify size \u2014 crossing saves impact both ways",
+    "Only at a discount to last trade",
+    "Only after finishing via VWAP"
+   ],
+   "a": 1,
+   "e": "Midpoint natural liquidity is usually the cheapest fill available. Verify firm size, then cross."
+  },
+  {
+   "id": "d41",
+   "t": "Microstructure",
+   "c": "Closing auctions concentrate liquidity \u2014 often 8-15% of daily volume \u2014 with a single clearing price, ideal for benchmarked flow but exposed to imbalance moves.",
+   "q": "Index rebalance day, you must buy at the close benchmark. Main risk of putting 100% in the closing auction?",
+   "o": [
+    "No liquidity at close",
+    "Imbalance-driven price dislocation; consider MOC with limit / partial pre-hedge",
+    "Auction price is random",
+    "You cannot use algos"
+   ],
+   "a": 1,
+   "e": "Everyone benchmarked crowds the same auction. Limit-on-close caps dislocation risk."
+  },
+  {
+   "id": "d42",
+   "t": "Risk & Desk Craft",
+   "c": "A fat-finger or wrong-side error compounds when hidden. Desks reward fast escalation: stop, hedge the exposure, tell the PM and compliance, document.",
+   "q": "You realize you bought 50k instead of selling 50k, 10 minutes ago, stock flat. First action?",
+   "o": [
+    "Wait and hope it works out",
+    "Escalate immediately, flatten/hedge per desk policy, inform PM + compliance",
+    "Quietly sell double later",
+    "Blame the algo"
+   ],
+   "a": 1,
+   "e": "Speed of escalation is the skill being tested. Covering up turns an error into a firing offense."
+  },
+  {
+   "id": "d43",
+   "t": "Commodities Transfer",
+   "c": "Your Cargill edge: basis, carry and physical constraints. In equities/FI the analogue is borrow cost, funding and settlement constraints pricing into derivatives.",
+   "q": "An equity future trades rich to fair value. Which physical-market concept maps best?",
+   "o": [
+    "Basis / carry \u2014 financing and borrow costs embedded in the forward price",
+    "Crush margin",
+    "Freight differential",
+    "Quality premium"
+   ],
+   "a": 0,
+   "e": "Same intuition: forward price = spot + carry - convenience. Your basis fluency transfers directly."
+  }
+ ],
+ "missions": [
+  {
+   "id": "m7",
+   "title": "Reading a TCA Report Like a Head of Trading",
+   "mins": 60,
+   "sections": [
+    [
+     "Arrival vs VWAP",
+     "Why heads of trading distrust VWAP-only reporting, and how to present implementation shortfall decomposed into delay, impact, spread and opportunity cost."
+    ],
+    [
+     "Attribution story",
+     "Turn one month of your Northern execution data into a 3-slide narrative: where cost concentrates, what you changed, what improved."
+    ],
+    [
+     "Interview use",
+     "Prepare the 90-second version: benchmark choice, a hard trade, the number that proved your decision."
+    ]
+   ],
+   "checks": [
+    "Can you decompose a fill into delay/impact/spread from raw timestamps?",
+    "Which benchmark would you defend for an alpha-driven order, and why?"
+   ]
+  }
+ ],
+ "interview": [
+  {
+   "q": "How do you decide between working an order yourself and handing it to an algo?",
+   "f": "Framework: urgency/alpha decay, % of ADV, spread & volatility, information sensitivity. Then your Northern example with numbers."
+  },
+  {
+   "q": "What would you automate first on our desk?",
+   "f": "Pick one repetitive, error-prone workflow; quantify hours/error rate; show your Northern AI/automation lead experience; end with risk controls."
+  }
+ ]
+}
