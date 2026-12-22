@@ -89,7 +89,7 @@
   {
    "id": "d43",
    "t": "Commodities Transfer",
-   "c": "Your Cargill edge: basis, carry and physical constraints. In equities/FI the analogue is borrow cost, funding and settlement constraints pricing into derivatives.",
+   "c": "Your commodities edge: basis, carry and physical constraints. In equities/FI the analogue is borrow cost, funding and settlement constraints pricing into derivatives.",
    "q": "An equity future trades rich to fair value. Which physical-market concept maps best?",
    "o": [
     "Basis / carry \u2014 financing and borrow costs embedded in the forward price",
@@ -113,7 +113,7 @@
     ],
     [
      "Attribution story",
-     "Turn one month of your Northern execution data into a 3-slide narrative: where cost concentrates, what you changed, what improved."
+     "Turn one month of your desk execution data into a 3-slide narrative: where cost concentrates, what you changed, what improved."
     ],
     [
      "Interview use",
@@ -129,11 +129,11 @@
  "interview": [
   {
    "q": "How do you decide between working an order yourself and handing it to an algo?",
-   "f": "Framework: urgency/alpha decay, % of ADV, spread & volatility, information sensitivity. Then your Northern example with numbers."
+   "f": "Framework: urgency/alpha decay, % of ADV, spread & volatility, information sensitivity. Then your desk example with numbers."
   },
   {
    "q": "What would you automate first on our desk?",
-   "f": "Pick one repetitive, error-prone workflow; quantify hours/error rate; show your Northern AI/automation lead experience; end with risk controls."
+   "f": "Pick one repetitive, error-prone workflow; quantify hours/error rate; show your AI/automation lead experience; end with risk controls."
   }
  ]
 }
