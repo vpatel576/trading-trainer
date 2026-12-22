@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "date": "2026-12-22",
  "drills": [
   {
@@ -29,20 +29,6 @@
    ],
    "a": 1,
    "e": "Screen volume understates ETF liquidity. Competing RFQs reveal true cost vs NAV/iNAV."
-  },
-  {
-   "id": "d39",
-   "t": "Fixed Income",
-   "c": "In FI, dealers quote off axes and inventory. Showing size and direction to many dealers leaks information and moves the level against you.",
-   "q": "You need to sell $12M of an off-the-run corporate. Best protocol?",
-   "o": [
-    "Blast RFQ to 12 dealers",
-    "Quietly sound out 3-4 dealers likely axed, stagger, keep size vague until level is firm",
-    "Post offer on all-to-all first",
-    "Call the issuer"
-   ],
-   "a": 1,
-   "e": "Information leakage is the FI trader's tax. Fewer, targeted inquiries protect the level."
   },
   {
    "id": "d40",
@@ -89,7 +75,7 @@
   {
    "id": "d43",
    "t": "Commodities Transfer",
-   "c": "A physical-commodities edge: basis, carry and physical constraints. In equities/FI the analogue is borrow cost, funding and settlement constraints pricing into derivatives.",
+   "c": "Your commodities edge: basis, carry and physical constraints. In equities/FI the analogue is borrow cost, funding and settlement constraints pricing into derivatives.",
    "q": "An equity future trades rich to fair value. Which physical-market concept maps best?",
    "o": [
     "Basis / carry \u2014 financing and borrow costs embedded in the forward price",
@@ -99,6 +85,86 @@
    ],
    "a": 0,
    "e": "Same intuition: forward price = spot + carry - convenience. Your basis fluency transfers directly."
+  },
+  {
+   "id": "d44",
+   "t": "Market Structure",
+   "tier": 3,
+   "s": "Setup: 10:20pm ET, weeks after major exchanges launched 23/5 trading (overnight session 9pm-4am ET, one-hour 8-9pm pause, limit orders only, overnight trades carry the next trade date; overnight volume is still roughly 1% of a normal day). A holding cuts guidance after the close and is down 5.8% overnight. You must sell $6M, about 9% of ADV. Overnight spread is 42bp versus 5bp in core hours, displayed depth is about $180k, and index futures are down only 0.4%. Constraint: the PM thesis is broken and they want out, but there is no hard price limit and no mandate to finish before the open.",
+   "c": "23/5 moved the clock, not the liquidity: overnight price discovery is real but thin, concentrated in a few names, and spreads/depth are far worse than core hours. Arrival-price discipline still applies at 10pm.",
+   "q": "How do you sell 9% of ADV into a thin overnight session after a guidance cut?",
+   "o": [
+    "Sell the full size overnight with stepped limits, accepting the 42bp spread to eliminate gap risk before the open",
+    "Post the full size passively at the overnight mid and let bargain hunters lift it without paying the spread",
+    "Sell a capped overnight tranche with a price floor, then work the rest in the open and core session",
+    "Wait untouched for the closing auction tomorrow, where benchmark volume will absorb the full size at one price"
+   ],
+   "a": 2,
+   "e": "Your order is roughly ten times a typical overnight volume share in a name like this, so forcing it through a 42bp spread and $180k of depth manufactures impact the news has not charged you yet. A capped, floored overnight tranche starts the exit and tests real demand; the opening auction and core IS schedule handle the rest where depth exists. Full overnight sale pays thin-book impact for certainty nobody mandated. Passive full size is a free option to anyone faster on the guidance math, and it advertises intent. Waiting for tomorrow's close ignores a broken thesis for a full session and concentrates you in one print. Head of trading line: overnight is for starting and hedging, not for forcing a core-hours order through a 1%-of-volume session."
+  },
+  {
+   "id": "d45",
+   "t": "Block Negotiation",
+   "tier": 3,
+   "s": "Setup: buy 22% of ADV today, benchmarked to the day's VWAP, and the PM tracking budget is a hard cap: finishing worse than VWAP+12bp breaches the mandate, not just the report card. A broker guarantees the full size at VWAP+6bp firm. Your agency model says VWAP+1bp expected with an 18bp standard deviation. A VWAP-capped limit algo would stop trading above VWAP+12bp but might leave 30-40% unfilled, and the PM must be fully invested today. Constraint: no partial-completion option exists.",
+   "c": "A VWAP guarantee transfers benchmark-variance risk to the broker for a fee; the benchmark value itself is still unknown until the window ends. Price the fee against the distribution and the consequence of the tail, not against the agency mean.",
+   "q": "Guarantee at VWAP+6bp, agency at VWAP+1bp expected (18bp sigma), hard cap at VWAP+12bp. What do you do?",
+   "o": [
+    "Take the guarantee: it is the only route with zero probability of breaching the hard tracking cap",
+    "Run agency: VWAP+1bp expected beats VWAP+6bp, and the cap is unlikely to bind on a normal day",
+    "Guarantee half and work half agency, blending the certain fee with the cheaper expected agency cost",
+    "Run the VWAP-capped limit algo so trading mechanically stops before the tracking cap can be breached"
+   ],
+   "a": 0,
+   "e": "Agency breach probability is P(slippage over +12bp) with mean +1 and sigma 18: z is about 0.61, so roughly a 27% chance of breaching a hard mandate to save 5bp in expectation. Splitting halves the agency sigma to about 9bp around a blended mean near +3.5bp, which still leaves roughly a 17% breach chance, so the split buys comfort, not compliance. The capped algo protects the benchmark by risking 30-40% non-completion the PM explicitly cannot accept. The guarantee's 6bp is not expensive execution; it is the premium for deleting a one-in-four mandate breach. Head of trading line: when the constraint is a hard cap, you price the tail, not the mean."
+  },
+  {
+   "id": "d46",
+   "t": "Microstructure",
+   "tier": 3,
+   "s": "Setup: you must buy a mid-cap today; expected alpha decays about 6bp if the order goes unfilled. Spread is 16bp. Your lit passive bid captures 8bp versus mid plus a 0.3bp rebate, but fills are adversely selected: 62% of fills see the mid drift +2bp over five minutes, 38% see it drift -26bp. Dark midpoint fills capture nothing versus mid, with 85% drifting +2bp and 15% drifting -26bp. A conditional block cross at midpoint has only an 8% informed share but a 25% fill probability. Crossing the spread aggressively costs the 8bp half-spread with certain completion. Constraint: compare all-in expected cost, including non-fill.",
+   "c": "Passive fills are conditional: you are filled disproportionately when price is about to move through you. The right comparison is expected markout plus spread capture or cost, plus opportunity cost on the unfilled part, for every route.",
+   "q": "Which route has the lowest all-in expected cost on these numbers?",
+   "o": [
+    "Lit passive bid: capture plus rebate almost fully offsets the adverse drift in these fills",
+    "Dark midpoint: no spread paid, a much lower informed share, and fills hidden from the lit book",
+    "Conditional block cross: the cleanest flow, with only an 8% informed share at the midpoint",
+    "Aggressive crossing: pay the 8bp half-spread and remove adverse selection and non-fill risk entirely"
+   ],
+   "a": 0,
+   "e": "Lit passive expected drift is 0.62(+2) + 0.38(-26) = -8.6bp, offset by 8bp capture plus 0.3bp rebate, for roughly -0.3bp all-in with completion. Dark midpoint drift is 0.85(+2) + 0.15(-26) = -2.2bp with no capture, so cleaner flow still loses more. The conditional cross drifts about -0.2bp when it fills, but 75% non-fill times 6bp alpha decay adds about 4.5bp of opportunity cost. Aggressive crossing is a certain -8bp. Negative markouts alone do not convict a route; the net of capture, drift, and non-fill does. Head of trading line: judge liquidity routes on all-in expected cost, never on markouts or spread capture in isolation."
+  },
+  {
+   "id": "d47",
+   "t": "TCA",
+   "tier": 3,
+   "s": "Setup: buy 16% of ADV in a name with 200bp daily volatility. Your impact model is the square-root law, impact = 0.35 x sigma x sqrt(Q/V), and it has been well calibrated on this desk's flow. The PM alpha decays about 22bp per day on any unexecuted portion. Spread and commissions are the same under every schedule. Constraint: the PM asks whether splitting over two days 'halves the impact' and wants the arithmetic, not a vibe.",
+   "c": "Market impact scales with the square root of participation, so splitting helps with diminishing returns, while delay cost scales with alpha decay on the unexecuted balance. The schedule decision is impact saved versus alpha surrendered.",
+   "q": "One day at 16% of ADV, or two days at 8% each, with 22bp/day alpha decay?",
+   "o": [
+    "Two days: halving daily participation halves per-share impact, saving far more than one day of alpha decay",
+    "One day: impact falls only about 29% when split, saving roughly 8bp against about 11bp of decay cost",
+    "Two days: impact falls about 29% when split, and alpha decay applies only to the second day's fills",
+    "One day: splitting never helps because total shares traded and total volatility exposure are unchanged"
+   ],
+   "a": 1,
+   "e": "One-day impact is 0.35 x 200 x sqrt(0.16) = 28bp. Two days at 8% each gives 0.35 x 200 x sqrt(0.08), about 19.8bp, a saving of roughly 8bp or 29%, not half. Delaying half the order by a day costs about 22bp on that half, or 11bp on the whole order, which exceeds the impact saving before counting extra timing variance. Splitting does help impact, just sublinearly, and alpha decay is charged on the unexecuted balance, not waived until it trades. Head of trading line: the square root is why 'split it and halve the cost' is wrong, and decay is what decides the schedule."
+  },
+  {
+   "id": "d48",
+   "t": "ETF Trading",
+   "tier": 2,
+   "s": "Setup: buy $18M of a small-cap ETF showing a 24bp premium to intraday indicative value. The underlying basket's weighted bid-ask spread is 22bp, creation costs about 3bp, hedge slippage about 5bp, and financing about 1bp. A junior trader wants to wait, arguing authorized participants will arbitrage the premium to zero. The PM alpha is worth roughly 35bp today and decays if you wait until tomorrow. Constraint: you can RFQ market makers for a NAV-based price on the full size.",
+   "c": "Creation/redemption arbitrage only pays outside the AP's all-in round-trip cost, so ETF premiums and discounts live inside a no-arbitrage band set by basket spreads, creation fees, hedge slippage, and financing. Inside the band, nobody is paid to close the gap.",
+   "q": "The ETF sits at a 24bp premium with about 31bp of AP round-trip costs. Best read and route?",
+   "o": [
+    "Wait for the premium to collapse to zero, since AP arbitrage mechanically pins price to indicative value",
+    "Buy the underlying basket directly and deliver it for creation, capturing the full 24bp premium yourself",
+    "Pay the screen offer immediately, because a 24bp premium proves the basket is about to reprice higher",
+    "Treat 24bp as inside the no-arbitrage band: RFQ for a NAV-based price and negotiate within the band"
+   ],
+   "a": 3,
+   "e": "The AP round trip costs roughly 22 + 3 + 5 + 1 = 31bp, so a 24bp premium does not pay anyone to create shares and force it to zero; waiting surrenders about 35bp of decaying alpha chasing a convergence nobody is incentivized to deliver. Buying the basket yourself pays the same 22bp basket spread plus creation and hedge costs, which is why the band exists. The premium is a cost-structure reading, not a forecast. An RFQ lets market makers compete inside the band on a NAV-based price for full size. Head of trading line: quote the band before you call a premium mispricing."
   }
  ],
  "missions": [
@@ -113,10 +179,10 @@
     ],
     [
      "Attribution story",
-     "Turn one month of your execution data into a 3-slide narrative: where cost concentrates, what you changed, what improved."
+     "Turn one month of your desk execution data into a 3-slide narrative: where cost concentrates, what you changed, what improved."
     ],
     [
-     "Interview use",
+     "Panel use",
      "Prepare the 90-second version: benchmark choice, a hard trade, the number that proved your decision."
     ]
    ],
@@ -126,14 +192,29 @@
    ]
   }
  ],
- "interview": [
+ "cards": [
   {
-   "q": "How do you decide between working an order yourself and handing it to an algo?",
-   "f": "Framework: urgency/alpha decay, % of ADV, spread & volatility, information sensitivity. Then your own example with numbers."
+   "id": "c67",
+   "t": "Block Negotiation",
+   "n": "Pricing a VWAP guarantee against a hard cap",
+   "f": "Agency VWAP slippage is +1bp expected with 18bp sigma. A broker guarantees VWAP+6bp. The mandate is a hard cap at VWAP+12bp and completion is mandatory. Why can splitting half guarantee / half agency still be the wrong answer, in numbers?",
+   "b": "Full agency breaches the cap with z=(12-1)/18, about 27% probability. Half-and-half blends to about +3.5bp mean with sigma near 9bp, so z=(12-3.5)/9 leaves roughly a 17% breach chance. The split reduces variance but does not delete the tail, and a hard cap is a compliance constraint, not a preference. Only the full guarantee has zero breach probability; its extra 5bp over the agency mean is the premium for removing a one-in-four mandate breach. Desk implication: price risk transfer against the consequence-weighted tail, never against the expected mean alone."
   },
   {
-   "q": "What would you automate first on our desk?",
-   "f": "Pick one repetitive, error-prone workflow; quantify hours/error rate; show your automation experience; end with risk controls."
+   "id": "c68",
+   "t": "Market Structure",
+   "n": "23/5 overnight liquidity and trade date",
+   "f": "It is 10:30pm ET and a holding just cut guidance. Overnight trading now runs 9pm-4am ET on major exchanges. Name three structural facts that should change how you size an overnight order versus the same order at 10:30am, and what benchmark trap they create.",
+   "b": "First, liquidity did not move with the clock: overnight volume is roughly 1% of a normal day, concentrated in a few names, so spreads are far wider and displayed depth far thinner than core hours. Second, overnight is limit-orders-only with an 8-9pm ET exchange pause, so there is no market-order or closing-auction escape hatch. Third, overnight trades carry the next trade date and the 4pm close has already struck, so you cannot buy 'today's close' at 10:30pm and VWAP/arrival windows must be defined explicitly. Desk implication: use overnight to start, cap participation, floor the price, and hedge; finish size where depth actually exists."
   }
- ]
+ ],
+ "aiIdea": {
+  "date": "2026-12-22",
+  "title": "Overnight move triage brief before the open",
+  "problem": "With 23/5 trading, guidance cuts and macro news now print real overnight prices in thin books. A desk that discovers a 6% overnight move at 9:25am has already lost the chance to plan participation, floors, and hedges calmly.",
+  "workflow": "Prototype: a scheduled job pulls structured overnight fields only (last overnight price versus 4pm close, overnight volume versus ADV, quoted spread, displayed depth) for held and watchlist names, flags moves beyond a set threshold, and drafts a one-page brief with a suggested capped participation and price floor per flagged name. A trader reviews, edits, and approves every line before anything reaches a PM; no orders are generated.",
+  "effort": "Small: one data pull, threshold rules, and a templated draft. A working version is a few days of part-time building; the hard part is agreeing flag thresholds with the desk.",
+  "risk": "Thin overnight prints can be noise, and a language model must never invent a price. Controls: numbers come only from structured feed fields with timestamps shown, stale or missing fields render as blank rather than estimated, thresholds require both move size and minimum overnight volume, and a human approves the brief before distribution.",
+  "pitch": "Turn the overnight session from a 9:25am surprise into a reviewed plan with participation caps and price floors before the open."
+ }
 }
