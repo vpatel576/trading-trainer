@@ -1,6 +1,6 @@
 {
- "version": 3,
- "date": "2026-12-22",
+ "version": 4,
+ "date": "2026-12-23",
  "drills": [
   {
    "id": "d37",
@@ -8,9 +8,9 @@
    "c": "Arrival price measures total cost vs the decision moment; VWAP measures execution vs the day's average. A good VWAP fill can still be a bad trade if you waited.",
    "q": "You beat VWAP by 3bp but the stock ran 80bp between PM decision and your first fill. Head of trading asks how the trade went. Answer?",
    "o": [
-    "Great \u2014 beat VWAP",
-    "Poor \u2014 implementation shortfall vs arrival is ~77bp; VWAP hides the delay cost",
-    "Average \u2014 benchmarks cancel out",
+    "Great — beat VWAP",
+    "Poor — implementation shortfall vs arrival is ~77bp; VWAP hides the delay cost",
+    "Average — benchmarks cancel out",
     "Unknowable without close price"
    ],
    "a": 1,
@@ -22,7 +22,7 @@
    "c": "ETF liquidity is derived: creation/redemption lets market makers hedge in the basket, so an ETF can trade far more than its screen volume.",
    "q": "PM wants $8M of a bond ETF showing 40k shares/day screen volume. First move?",
    "o": [
-    "Decline \u2014 too illiquid",
+    "Decline — too illiquid",
     "RFQ to 3-4 market makers / APs; price will reflect basket liquidity, not screen volume",
     "Work a VWAP all week",
     "Buy the underlying bonds yourself"
@@ -36,8 +36,8 @@
    "c": "A natural cross (another institution on the other side) saves spread and impact for both. Block desks and crossing networks exist to find it without signaling.",
    "q": "600k shares to buy, 2M ADV, no urgency. A broker hints at a natural seller of 500k near midpoint. Take it?",
    "o": [
-    "No \u2014 always work algos",
-    "Yes, if price is at/inside spread and you can verify size \u2014 crossing saves impact both ways",
+    "No — always work algos",
+    "Yes, if price is at/inside spread and you can verify size — crossing saves impact both ways",
     "Only at a discount to last trade",
     "Only after finishing via VWAP"
    ],
@@ -47,7 +47,7 @@
   {
    "id": "d41",
    "t": "Microstructure",
-   "c": "Closing auctions concentrate liquidity \u2014 often 8-15% of daily volume \u2014 with a single clearing price, ideal for benchmarked flow but exposed to imbalance moves.",
+   "c": "Closing auctions concentrate liquidity — often 8-15% of daily volume — with a single clearing price, ideal for benchmarked flow but exposed to imbalance moves.",
    "q": "Index rebalance day, you must buy at the close benchmark. Main risk of putting 100% in the closing auction?",
    "o": [
     "No liquidity at close",
@@ -78,7 +78,7 @@
    "c": "Your commodities edge: basis, carry and physical constraints. In equities/FI the analogue is borrow cost, funding and settlement constraints pricing into derivatives.",
    "q": "An equity future trades rich to fair value. Which physical-market concept maps best?",
    "o": [
-    "Basis / carry \u2014 financing and borrow costs embedded in the forward price",
+    "Basis / carry — financing and borrow costs embedded in the forward price",
     "Crush margin",
     "Freight differential",
     "Quality premium"
@@ -165,6 +165,86 @@
    ],
    "a": 3,
    "e": "The AP round trip costs roughly 22 + 3 + 5 + 1 = 31bp, so a 24bp premium does not pay anyone to create shares and force it to zero; waiting surrenders about 35bp of decaying alpha chasing a convergence nobody is incentivized to deliver. Buying the basket yourself pays the same 22bp basket spread plus creation and hedge costs, which is why the band exists. The premium is a cost-structure reading, not a forecast. An RFQ lets market makers compete inside the band on a NAV-based price for full size. Head of trading line: quote the band before you call a premium mispricing."
+  },
+  {
+   "id": "d49",
+   "t": "Market Structure",
+   "tier": 3,
+   "s": "Setup: on Dec 18 the regulator adopted final amendments rescinding the trade-through rule (Rule 611) and the locked/crossed-quote restriction (Rule 610(e)), effective 180 days after Federal Register publication. Your broker pitches a router change for tomorrow: skip a better displayed quote when a larger, rebate-paying venue looks cheaper all-in. Constraint: broker best-execution duty is unchanged, and the NBBO remains, narrowed to automated quotations.",
+   "q": "What do you approve, and when?",
+   "c": "Adoption is not effectiveness: trade-through protection still binds until the effective date. After it, displayed price stops being a legal trump card but best execution still requires a documented all-in comparison of size, fees, fill probability and latency against the NBBO.",
+   "o": [
+    "Approve it for tomorrow: adoption ended the trade-through duty, so size and rebates can now outrank a better displayed price",
+    "Reject it permanently: the best displayed price is always the best execution, whatever the size, fees or fill probability",
+    "Hold until the effective date, then allow skips only under a documented all-in test versus NBBO, audited fill by fill",
+    "Approve it for tomorrow if the rebate exceeds the price difference, since that arithmetic alone satisfies best execution"
+   ],
+   "a": 2,
+   "e": "The rescission was adopted Dec 18 but takes effect 180 days after Federal Register publication, so routing through a better quote tomorrow still violates the rule in force; a rebate larger than the price gap does not cure that, and rebates are the broker's economics until passed through. Rejecting forever is equally wrong: after effectiveness, a 100-share quote one cent better can be worse all-in than full size a cent worse once fees, impact and completion risk count. The desk answer is sequencing plus evidence: no change until effective, then pre-agreed all-in criteria and TCA audit of every skip. Head of trading line: the rule change moves the burden of proof onto your router logic, it does not remove it."
+  },
+  {
+   "id": "d50",
+   "t": "AI in Trading",
+   "tier": 3,
+   "s": "Setup: a vendor model ranks passive venues by predicted toxicity and claims 4.2bp of backtested savings. Its features include the one-minute markout after each fill, and its training set contains only orders that filled. Your desk head wants a live pilot next week on 10% of flow. Constraint: unfilled passive orders still cost alpha when the price runs away, and venues differ in which orders they fill.",
+   "q": "What validation do you demand before any live routing changes?",
+   "c": "Two fatal leaks: a post-fill markout is not knowable at routing time, and filled-only training deletes exactly the opportunity cost passive routing creates. Honest validation needs point-in-time features, all routed orders scored, and a randomized champion-challenger test.",
+   "o": [
+    "Shadow it with point-in-time features, then randomize eligible parents versus current routing, scoring fills and unfilled cost",
+    "Pilot it live on 10% of flow: real fills are the only cure for backtest doubt, and small size caps the damage if it is wrong",
+    "Retrain without the markout feature and rerun the backtest; if savings survive, the filled-order sample is representative enough",
+    "Compare filled-order markouts before and after switching venues; cleaner markouts would prove the ranker found safer liquidity"
+   ],
+   "a": 0,
+   "e": "The one-minute markout is realized after the routing decision, so the 4.2bp is partly the model reading the answer; deleting that feature still leaves filled-only selection, where a venue that fills only when price is about to run through you looks deceptively clean and unfilled alpha loss never enters the score. A small live pilot does not fix either leak, it just pays real money to measure a biased signal, and pre/post markouts confound regime with routing. Shadow mode with point-in-time features, then randomized assignment scoring every routed parent including unfilled opportunity cost, is the only design that prices the decision you actually make. Head of trading line: an AI claim is only as good as its timestamp discipline and its denominator."
+  },
+  {
+   "id": "d51",
+   "t": "Block Negotiation",
+   "tier": 3,
+   "s": "Numbers trap. Setup: buy $25M, PM alpha is 20bp, completion today is mandatory, and the risk limit treats any cost above arrival+20bp as a failed trade. A broker guarantees the full size at arrival+9bp firm. Agency execution is modeled at arrival+2bp with 75% probability and arrival+30bp with 25% probability if momentum builds. Constraint: the guarantee is full-size only.",
+   "q": "Guarantee at +9bp, or agency with a +2bp mode and a +30bp tail?",
+   "c": "Price certainty against the whole distribution and the consequence of the tail, not against the modal outcome. When expected costs tie, the route that removes a limit-breaching tail wins.",
+   "o": [
+    "Go agency: expected cost is about +2bp, so the guarantee charges roughly 7bp for insurance the desk does not need today",
+    "Go agency with a hard limit at arrival+20bp: cost is capped at the limit and the close will complete any remainder",
+    "Negotiate the guarantee down toward +2bp, since that is the agency cost three times out of four and the fair price",
+    "Take the guarantee: agency also expects +9bp, but carries a 25% chance of +30bp breaching alpha and the risk limit"
+   ],
+   "a": 3,
+   "e": "Agency expected cost is 0.75x2 + 0.25x30 = 1.5 + 7.5 = +9bp, exactly the guarantee price; the +2bp figure is the mode, not the mean, so the guarantee is not charging 7bp over expected agency cost. A hard limit at +20bp does not cap cost and complete the order, it caps fills and leaves the remainder unexecuted against a mandatory completion. Negotiating toward +2bp asks the broker to sell the tail for free. At equal means, the guarantee deletes a one-in-four outcome that exceeds the 20bp alpha and breaches the limit. Head of trading line: never compare a firm price with the most likely outcome; compare it with the distribution."
+  },
+  {
+   "id": "d52",
+   "t": "Algo Trading",
+   "tier": 3,
+   "s": "Setup: you are buying 18% of ADV on a 12% participation-of-volume algo for a non-urgent rebalance; the PM thesis has nothing to do with today's news. Sector headlines hit at 10am, volume triples versus forecast, price is up 180bp, spreads have doubled, and the algo is now pacing at roughly 36% of a normal day's volume per hour. Constraint: completion by the close is preferred, not mandatory.",
+   "q": "The volume is there. Do you let the POV algo use it?",
+   "c": "A volume spike on news inflates the participation denominator with informed, one-sided flow; impact per share does not fall just because the tape is busy. Participation caps need an absolute pace ceiling and a price/volatility governor.",
+   "o": [
+    "Let it run: triple volume means triple liquidity, so 12% participation is cheaper now than it was before the headlines",
+    "Cap the absolute pace and add a price governor: news volume is informed flow, and this rebalance has no urgency to chase it",
+    "Raise participation to finish quickly, before other buyers crowd in and the price moves further against the rebalance",
+    "Switch to a historical VWAP schedule, which will automatically slow execution because today's volume profile is abnormal"
+   ],
+   "a": 1,
+   "e": "POV divides by realized volume, so a news spike mechanically accelerates you into the most informed, one-sided flow of the day at doubled spreads; busy tape is not the same as available liquidity for your side. Raising participation compounds the chase for a trade with no news-driven alpha, and historical VWAP does the opposite of what is claimed: it would under-trade versus today's front-loaded profile and then force catch-up later. An absolute shares-per-minute ceiling plus a price governor keeps the original risk budget while the denominator is distorted, accepting carryover since completion is not mandatory. Head of trading line: participation is a ratio, and ratios lie when the denominator changes character."
+  },
+  {
+   "id": "d53",
+   "t": "TCA",
+   "tier": 2,
+   "s": "Setup: a quarterly venue scorecard shows Venue X with an 80% fill rate and +3bp average markout, Venue Y with a 35% fill rate and -6bp markout. Routing history shows X received mostly large-cap, low-volatility, tight-spread orders, while Y received the illiquid, wide-spread, high-urgency flow. Constraint: the PM wants next quarter's routing shifted toward X on this evidence.",
+   "q": "What does the scorecard actually prove?",
+   "c": "Venue comparisons without matching on stock, volatility, spread, size and urgency measure routing assignment, not venue quality. Selection effects can reverse the ranking once like is compared with like, and unfilled orders belong in the score.",
+   "o": [
+    "X is the better venue: higher fill rate and positive markouts together are exactly the evidence routing should follow",
+    "Y is toxic and should be cut: negative markouts at low fill rates are the signature of informed counterparties picking you off",
+    "Almost nothing yet: match orders on difficulty, score unfilled opportunity cost, and only then compare X and Y like for like",
+    "Split flow evenly next quarter: equal allocation is the fairest test and removes any need to adjust for order difficulty"
+   ],
+   "a": 2,
+   "e": "X was handed the easy orders and Y the hard ones, so fill rate and markout gaps may be entirely assignment, not venue quality; cutting Y could remove the venue willing to take illiquid flow, and shifting to X on unmatched data imports the selection bias into next quarter. Even splitting is not a clean test either, because order difficulty still differs within each half and unfilled cost stays unscored. Matching or regression-adjusting on volatility, spread, size and urgency, with unfilled opportunity cost included, is what turns a scorecard into evidence. Head of trading line: before you rank venues, check who was given the hard orders."
   }
  ],
  "missions": [
@@ -206,15 +286,29 @@
    "n": "23/5 overnight liquidity and trade date",
    "f": "It is 10:30pm ET and a holding just cut guidance. Overnight trading now runs 9pm-4am ET on major exchanges. Name three structural facts that should change how you size an overnight order versus the same order at 10:30am, and what benchmark trap they create.",
    "b": "First, liquidity did not move with the clock: overnight volume is roughly 1% of a normal day, concentrated in a few names, so spreads are far wider and displayed depth far thinner than core hours. Second, overnight is limit-orders-only with an 8-9pm ET exchange pause, so there is no market-order or closing-auction escape hatch. Third, overnight trades carry the next trade date and the 4pm close has already struck, so you cannot buy 'today's close' at 10:30pm and VWAP/arrival windows must be defined explicitly. Desk implication: use overnight to start, cap participation, floor the price, and hedge; finish size where depth actually exists."
+  },
+  {
+   "id": "c69",
+   "t": "Market Structure",
+   "n": "Trade-through rescission timing and best execution",
+   "f": "The regulator adopted rescission of the trade-through rule on Dec 18, effective 180 days after Federal Register publication. A broker wants to start skipping better displayed quotes tomorrow for larger size and rebates. What is wrong today, and what must replace the rule once it is gone?",
+   "b": "Today the rule is still in force: adoption is not effectiveness, so skipping a protected better quote tomorrow still violates it, and a rebate exceeding the price gap does not cure that. Once effective, displayed price is no longer a legal trump card, but best execution remains: the desk needs pre-agreed all-in criteria (size, fees net of pass-through, fill probability, latency, impact) measured against the NBBO, with every skip auditable in TCA. Desk implication: the burden of proof moves from the rulebook to your router logic and your records."
+  },
+  {
+   "id": "c70",
+   "t": "Algo Trading",
+   "n": "POV denominator distortion on news volume",
+   "f": "Your 12% POV buy order suddenly paces at triple the shares per minute after sector news triples volume, doubles spreads and lifts price 180bp. The trade is a non-urgent rebalance. Why is 'liquidity tripled' the wrong read, and what two governors fix it?",
+   "b": "POV divides by realized volume, and news volume is informed and one-sided: the denominator inflated, but liquidity available to your side at acceptable prices did not triple, as doubled spreads prove. Impact per share does not fall in proportion to tape activity when flow is toxic. Fix with an absolute pace ceiling (shares per minute based on the pre-news forecast) and a price/volatility governor that pauses or slows beyond a set move, accepting carryover when completion is not mandatory. Desk implication: participation caps need a numerator limit, not only a ratio."
   }
  ],
  "aiIdea": {
-  "date": "2026-12-22",
-  "title": "Overnight move triage brief before the open",
-  "problem": "With 23/5 trading, guidance cuts and macro news now print real overnight prices in thin books. A desk that discovers a 6% overnight move at 9:25am has already lost the chance to plan participation, floors, and hedges calmly.",
-  "workflow": "Prototype: a scheduled job pulls structured overnight fields only (last overnight price versus 4pm close, overnight volume versus ADV, quoted spread, displayed depth) for held and watchlist names, flags moves beyond a set threshold, and drafts a one-page brief with a suggested capped participation and price floor per flagged name. A trader reviews, edits, and approves every line before anything reaches a PM; no orders are generated.",
-  "effort": "Small: one data pull, threshold rules, and a templated draft. A working version is a few days of part-time building; the hard part is agreeing flag thresholds with the desk.",
-  "risk": "Thin overnight prints can be noise, and a language model must never invent a price. Controls: numbers come only from structured feed fields with timestamps shown, stale or missing fields render as blank rather than estimated, thresholds require both move size and minimum overnight volume, and a human approves the brief before distribution.",
-  "pitch": "Turn the overnight session from a 9:25am surprise into a reviewed plan with participation caps and price floors before the open."
+  "date": "2026-12-23",
+  "title": "Trade-through skip auditor for the post-Rule-611 router",
+  "problem": "Once the trade-through rescission takes effect, every router decision to skip a better displayed quote must be defensible under best execution on all-in grounds. Desks that cannot reconstruct size, fees, fill probability and latency at decision time will have anecdotes, not evidence.",
+  "workflow": "Prototype: log every child-order routing decision with point-in-time fields only (NBBO price and size, chosen venue price and size, fees and rebate pass-through, displayed depth, spread, volatility), flag each skip of a better quote, and draft a weekly exception report scoring skips versus the NBBO counterfactual. A trader reviews exceptions and tunes the all-in thresholds; nothing routes automatically from the report.",
+  "effort": "Small to medium: the hard part is capturing decision-time snapshots from the router or broker drop copy, not the report. A flag-and-review version is days of work; counterfactual scoring is the second iteration.",
+  "risk": "Hindsight bias is the trap: scoring skips with information unavailable at routing time manufactures guilt or innocence. Controls: freeze point-in-time fields at decision time, label missing fields as missing rather than backfilling, and keep a human as the judge of each exception class.",
+  "pitch": "Turn the end of trade-through protection into an audited advantage: every skipped quote priced, explained and reviewable before a PM or examiner asks."
  }
 }
