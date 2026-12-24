@@ -1,6 +1,6 @@
 {
- "version": 4,
- "date": "2026-12-23",
+ "version": 5,
+ "date": "2026-12-24",
  "drills": [
   {
    "id": "d37",
@@ -8,9 +8,9 @@
    "c": "Arrival price measures total cost vs the decision moment; VWAP measures execution vs the day's average. A good VWAP fill can still be a bad trade if you waited.",
    "q": "You beat VWAP by 3bp but the stock ran 80bp between PM decision and your first fill. Head of trading asks how the trade went. Answer?",
    "o": [
-    "Great — beat VWAP",
-    "Poor — implementation shortfall vs arrival is ~77bp; VWAP hides the delay cost",
-    "Average — benchmarks cancel out",
+    "Great \u2014 beat VWAP",
+    "Poor \u2014 implementation shortfall vs arrival is ~77bp; VWAP hides the delay cost",
+    "Average \u2014 benchmarks cancel out",
     "Unknowable without close price"
    ],
    "a": 1,
@@ -22,7 +22,7 @@
    "c": "ETF liquidity is derived: creation/redemption lets market makers hedge in the basket, so an ETF can trade far more than its screen volume.",
    "q": "PM wants $8M of a bond ETF showing 40k shares/day screen volume. First move?",
    "o": [
-    "Decline — too illiquid",
+    "Decline \u2014 too illiquid",
     "RFQ to 3-4 market makers / APs; price will reflect basket liquidity, not screen volume",
     "Work a VWAP all week",
     "Buy the underlying bonds yourself"
@@ -36,8 +36,8 @@
    "c": "A natural cross (another institution on the other side) saves spread and impact for both. Block desks and crossing networks exist to find it without signaling.",
    "q": "600k shares to buy, 2M ADV, no urgency. A broker hints at a natural seller of 500k near midpoint. Take it?",
    "o": [
-    "No — always work algos",
-    "Yes, if price is at/inside spread and you can verify size — crossing saves impact both ways",
+    "No \u2014 always work algos",
+    "Yes, if price is at/inside spread and you can verify size \u2014 crossing saves impact both ways",
     "Only at a discount to last trade",
     "Only after finishing via VWAP"
    ],
@@ -47,7 +47,7 @@
   {
    "id": "d41",
    "t": "Microstructure",
-   "c": "Closing auctions concentrate liquidity — often 8-15% of daily volume — with a single clearing price, ideal for benchmarked flow but exposed to imbalance moves.",
+   "c": "Closing auctions concentrate liquidity \u2014 often 8-15% of daily volume \u2014 with a single clearing price, ideal for benchmarked flow but exposed to imbalance moves.",
    "q": "Index rebalance day, you must buy at the close benchmark. Main risk of putting 100% in the closing auction?",
    "o": [
     "No liquidity at close",
@@ -78,7 +78,7 @@
    "c": "Your commodities edge: basis, carry and physical constraints. In equities/FI the analogue is borrow cost, funding and settlement constraints pricing into derivatives.",
    "q": "An equity future trades rich to fair value. Which physical-market concept maps best?",
    "o": [
-    "Basis / carry — financing and borrow costs embedded in the forward price",
+    "Basis / carry \u2014 financing and borrow costs embedded in the forward price",
     "Crush margin",
     "Freight differential",
     "Quality premium"
@@ -245,6 +245,86 @@
    ],
    "a": 2,
    "e": "X was handed the easy orders and Y the hard ones, so fill rate and markout gaps may be entirely assignment, not venue quality; cutting Y could remove the venue willing to take illiquid flow, and shifting to X on unmatched data imports the selection bias into next quarter. Even splitting is not a clean test either, because order difficulty still differs within each half and unfilled cost stays unscored. Matching or regression-adjusting on volatility, spread, size and urgency, with unfilled opportunity cost included, is what turns a scorecard into evidence. Head of trading line: before you rank venues, check who was given the hard orders."
+  },
+  {
+   "id": "d54",
+   "t": "Market Structure",
+   "tier": 3,
+   "s": "Setup: consolidated feeds now disseminate the best odd-lot order (BOLO) alongside the NBBO. A $640 stock has a 40-share round lot; NBBO is 639.90 x 640.10 for 40 x 40, while BOLO shows 639.98 bid for 9 and 640.02 offered for 7. You are buying 25,000 shares non-urgently with midpoint dark pegs plus a lit schedule. A broker argues the 'true market' is 639.98 x 640.02, so midpoint fills at 640.00 overpay and you should sweep the odd-lot offer and re-benchmark arrival to BOLO.",
+   "q": "What does BOLO actually change about this execution?",
+   "c": "BOLO is transparency, not a new NBBO: odd-lot interest inside the spread is real information about hidden supply, but a 7-share quote neither sets the benchmark nor fills institutional size.",
+   "o": [
+    "Sweep the 640.02 odd lot first and re-benchmark to BOLO, since the tightest displayed prices are always the honest arrival reference",
+    "Treat BOLO as a supply signal, keep NBBO arrival, and seek midpoint size; seven shares cannot price or fill a 25,000-share order",
+    "Ignore BOLO entirely, because odd lots are unprotected noise and any interest inside the NBBO is irrelevant to institutional routing",
+    "Cancel the midpoint pegs and post passively at 639.98, joining the best odd-lot bid until the full order fills at that level"
+   ],
+   "a": 1,
+   "e": "BOLO improves transparency: since 2026 the consolidated feeds show the best odd-lot bid and offer inside the NBBO, and in high-priced names much interest sits in odd lots. But BOLO does not replace the NBBO as the benchmark, and 7 shares at 640.02 is 0.03% of your order; sweeping it pays spread-crossing urgency for nothing and re-benchmarking to a 7-share quote manufactures fake slippage on every midpoint fill. Ignoring it wastes a genuine signal that supply exists inside the spread, which supports midpoint seeking. Posting at 639.98 for 25,000 shares advertises size at a price set by a 9-share order and invites adverse selection. Head of trading line: new data fields change what you can see, not automatically what you should benchmark to."
+  },
+  {
+   "id": "d55",
+   "t": "Microstructure",
+   "tier": 3,
+   "s": "Setup: matched passive midpoint buy fills, same names, times, sizes and fill rates at two venues; half-spread is 6bp. Venue A signed markouts (positive favors you): -4.0bp at 10 seconds, -3.0bp at 5 minutes, +8.0bp at 60 minutes. Venue B: -1.0bp, -0.8bp, +2.0bp. Control group of comparable unfilled orders in the same names: +7.5bp at 60 minutes for A's names, +0.5bp for B's names. The PM argues A is clearly better because its one-hour markout is four times B's.",
+   "q": "Which venue is actually giving you better passive fills?",
+   "c": "Markout horizon must match the decision: seconds-to-minutes markouts price routing toxicity, while hour markouts mostly price alpha and market drift unless benchmark-adjusted against a control.",
+   "o": [
+    "Venue A, because +8bp at one hour proves its fills precede rises and the early dip is just temporary impact reverting in your favor",
+    "Neither can be judged, because midpoint fills save the same 6bp half-spread at both venues and markouts only measure later drift",
+    "Venue A on net economics: 6bp spread saved minus 4bp adverse markout still beats crossing, so the venue ranking is already settled",
+    "Venue B, because A's hour gain is mostly control drift, while its -4bp ten-second markout shows far worse adverse selection"
+   ],
+   "a": 3,
+   "e": "Adjust the hour markout for what the names did anyway: A excess is +8.0 minus +7.5 control = +0.5bp, while B excess is +2.0 minus +0.5 = +1.5bp, so the PM's four-times claim is mostly alpha and drift in A's names, not fill quality. The routing question is priced at short horizons, where A loses 4bp in ten seconds versus B's 1bp: A's counterparties fill you just before price moves against you, the classic adverse-selection signature. That A still beats crossing the 6bp half-spread does not make it the better venue; both save the spread, B keeps more of it. Head of trading line: never grade a router on a horizon where the PM's alpha does the grading."
+  },
+  {
+   "id": "d56",
+   "t": "Algo Trading",
+   "tier": 3,
+   "s": "Setup: buy 400,000 shares, 1.2M ADV, alpha half-life about a day. A liquidity-seeking algo can send conditional indications to six block venues; counterparties then have a firm-up window before committing. The broker proposes exposing the full 400,000 to all six at once with a 500-share minimum quantity to maximize fill probability, arguing conditionals are invisible because nothing prints until a trade occurs. Your history: two venues firm up 70%+ with clean markouts, four firm up under 25% and prices drift against you after indications.",
+   "q": "How do you configure the liquidity seeker?",
+   "c": "A conditional indication is a free option for the counterparty and an information leak for you: exposure breadth, minimum quantity and firm-up discipline price the leakage against fill probability.",
+   "o": [
+    "Tier venues: meaningful minimum quantity, staggered exposure to proven firm-up venues first, short firm-up window, capped exposure",
+    "Expose full size everywhere at 500-share minimums, because unprinted conditionals cannot leak and fill probability dominates any drift",
+    "Use only the single best venue sequentially, because any simultaneous exposure multiplies leakage faster than it adds real liquidity",
+    "Expose full size to all six but raise minimum quantity to 100,000, so only genuine blocks can interact and leakage becomes harmless"
+   ],
+   "a": 0,
+   "e": "Conditionals print nothing, but every recipient learns side, size and urgency and can trade ahead of your residual during the firm-up window; the four low firm-up venues with adverse drift are already showing you that cost. Full exposure at 500-share minimums invites pinging and partial fills that signal without completing. A single venue throws away genuine block liquidity and concentrates timing risk. A 100,000 minimum with full simultaneous exposure still broadcasts to all six and excludes natural 25,000-share counterparties. Tiering by measured firm-up rate and markout, with meaningful minimums, staggered waves, a short firm-up deadline and a cap on aggregate exposed size, buys fill probability only where history says it is real. Head of trading line: in conditional liquidity, you are selling information; charge for it in minimum size and firm-up speed."
+  },
+  {
+   "id": "d57",
+   "t": "ETF Trading",
+   "tier": 3,
+   "s": "Numbers trap. Setup: buy $20M of a foreign-equity ETF after its home market has closed. Stale NAV is $50.00 and the ETF trades at $50.225, a quoted 45bp premium. Since the home close, index futures are up 0.32% and the currency is up 0.06% against the dollar. An authorized participant offers creation at 15bp over fair value all-in; screen depth is ample and estimated impact to buy on screen is 3bp. The PM wants to wait for tomorrow's home open rather than 'pay a 45bp premium.'",
+   "q": "What is the real premium, and which route wins?",
+   "c": "A premium to stale NAV is not a premium to value: adjust NAV for futures and FX moves since the underlying close before comparing screen, creation and waiting.",
+   "o": [
+    "The premium is 45bp, so wait for the home open; paying it transfers nearly half a percent to market makers for no exposure benefit",
+    "Fair value is about $50.19, so the true premium is roughly 7bp; creation at 15bp over fair value is the disciplined route",
+    "Fair value is about $50.19, so the true premium is roughly 7bp; buying on screen at about 10bp all-in beats creation and waiting",
+    "The premium is 45bp minus 38bp of futures and FX, but that 7bp is still pure cost, so short the ETF against futures instead"
+   ],
+   "a": 2,
+   "e": "Fair value adjusts stale NAV by the moves since the home close: 0.32% futures plus 0.06% FX is about +38bp, so fair value is roughly $50.19 and the $50.225 price is only about 7bp over value, not 45bp. Screen all-in is roughly 7bp premium plus 3bp impact = 10bp over fair value, cheaper than creation at 15bp over fair value, and waiting surrenders a day of the exposure the PM asked for to avoid a premium that mostly does not exist. Shorting against futures answers a question nobody asked and leaves the portfolio uninvested. Head of trading line: when the underlying market is closed, NAV is a photograph, not a price."
+  },
+  {
+   "id": "d58",
+   "t": "Commodities Transfer",
+   "tier": 2,
+   "s": "Numbers trap. Setup: index spot is 6,000 and the future expiring in 60 days trades at 6,030. Financing is 5.0% annualized, expected dividend yield is 1.4%, and your desk can fund and hold either leg. A junior trader wants to short the future against a long basket because 'the future is 30 points rich to spot, so the basis must converge down.' Constraint: dividend forecasts carry some uncertainty, but no special dividend is expected.",
+   "q": "Is the future rich, cheap, or fairly priced?",
+   "c": "Carry prices the basis: futures fair value is spot plus financing minus dividends over the horizon, so a premium to spot can still be cheap to fair value.",
+   "o": [
+    "Rich by 30 points: any futures premium over spot is mispricing that convergence at expiry will remove for the short basis trade",
+    "Cheap by about 6 points: fair value is near 6,036 after net carry, so shorting the basis locks in a small loss before costs",
+    "Fairly priced exactly: financing and dividends roughly cancel over 60 days, leaving spot as the correct futures reference level",
+    "Rich by about 36 points: fair value is spot minus carry, because futures holders forgo dividends and should trade below spot"
+   ],
+   "a": 1,
+   "e": "Net carry is financing minus dividend yield: 5.0% minus 1.4% = 3.6% annualized, times 60/360 is about 0.6%, so fair value is roughly 6,000 x 1.006 = 6,036. The future at 6,030 is about 6 points cheap to fair value despite standing 30 points over spot; the junior's trade shorts the cheap leg and pays away the basis. Financing and dividends do not cancel, and the sign in the last option is backwards: the futures buyer avoids funding the basket, which is worth more than the dividends forgone here. Dividend uncertainty argues for sizing care, not for reversing the sign. Head of trading line: basis is carry with a sign, and the sign is where the money leaks."
   }
  ],
  "missions": [
@@ -269,6 +349,29 @@
    "checks": [
     "Can you decompose a fill into delay/impact/spread from raw timestamps?",
     "Which benchmark would you defend for an alpha-driven order, and why?"
+   ]
+  },
+  {
+   "id": "m8",
+   "title": "Auditing a Liquidity-Seeking Algo Like a Head of Trading",
+   "mins": 45,
+   "sections": [
+    [
+     "Leakage ledger",
+     "For the last month of conditional indications, tabulate by venue: indications sent, firm-up rate, average firm-up time, fill size versus minimum quantity, and signed price drift between indication and firm-up or expiry. Rank venues on liquidity actually delivered per unit of information exposed."
+    ],
+    [
+     "Markout discipline",
+     "Recompute venue markouts at 10 seconds, 5 minutes and 60 minutes, benchmark-adjusted against comparable unfilled orders. Write one paragraph on which horizon governs routing changes and which horizon belongs to alpha attribution."
+    ],
+    [
+     "Configuration proposal",
+     "Draft the settings you would defend to a head of trading: venue tiers, minimum quantities, staggered exposure caps, firm-up deadline and fallback schedule, each tied to a number from your ledger rather than a broker default."
+    ]
+   ],
+   "checks": [
+    "Can you name your worst venue by firm-up rate and post-indication drift from data, not anecdote?",
+    "Which single setting change would you test first, and what metric would prove it worked within two weeks?"
    ]
   }
  ],
@@ -300,15 +403,29 @@
    "n": "POV denominator distortion on news volume",
    "f": "Your 12% POV buy order suddenly paces at triple the shares per minute after sector news triples volume, doubles spreads and lifts price 180bp. The trade is a non-urgent rebalance. Why is 'liquidity tripled' the wrong read, and what two governors fix it?",
    "b": "POV divides by realized volume, and news volume is informed and one-sided: the denominator inflated, but liquidity available to your side at acceptable prices did not triple, as doubled spreads prove. Impact per share does not fall in proportion to tape activity when flow is toxic. Fix with an absolute pace ceiling (shares per minute based on the pre-news forecast) and a price/volatility governor that pauses or slows beyond a set move, accepting carryover when completion is not mandatory. Desk implication: participation caps need a numerator limit, not only a ratio."
+  },
+  {
+   "id": "c71",
+   "t": "TCA",
+   "n": "Markout horizon and control-group adjustment",
+   "f": "Your passive venue shows -4bp signed markout at 10 seconds but +8bp at 60 minutes, while comparable unfilled orders in the same names rose +7.5bp over the hour. The PM calls the venue excellent. Decompose the +8bp, state the venue's excess hour markout, and say which horizon should govern the routing decision and why.",
+   "b": "Excess hour markout is +8.0 minus +7.5 control = +0.5bp; the rest is alpha and market drift in those names, not fill quality. Routing toxicity is priced at seconds-to-minutes horizons, where -4bp at 10 seconds means counterparties fill you just before price moves against you. Desk implication: grade venues on short-horizon, benchmark-adjusted markouts matched on difficulty, and reserve hour horizons for alpha-capture questions with a control group."
+  },
+  {
+   "id": "c72",
+   "t": "Algo Trading",
+   "n": "Conditional liquidity-seeking leakage controls",
+   "f": "A liquidity seeker will expose your 400,000-share buy as conditional indications to six block venues. Name the four configuration levers that price information leakage against fill probability, and what historical evidence should set each one.",
+   "b": "Levers: minimum quantity (meaningful size, set by where natural counterparties actually print), exposure breadth and staggering (proven venues first, cap aggregate exposed size), firm-up window length (short, because the counterparty holds a free option while you wait), and venue tiering by measured firm-up rate plus post-indication price drift and fill markouts. Desk implication: conditionals print nothing but still leak side, size and urgency; venues that rarely firm up while prices drift against you are charging you information for no liquidity."
   }
  ],
  "aiIdea": {
-  "date": "2026-12-23",
-  "title": "Trade-through skip auditor for the post-Rule-611 router",
-  "problem": "Once the trade-through rescission takes effect, every router decision to skip a better displayed quote must be defensible under best execution on all-in grounds. Desks that cannot reconstruct size, fees, fill probability and latency at decision time will have anecdotes, not evidence.",
-  "workflow": "Prototype: log every child-order routing decision with point-in-time fields only (NBBO price and size, chosen venue price and size, fees and rebate pass-through, displayed depth, spread, volatility), flag each skip of a better quote, and draft a weekly exception report scoring skips versus the NBBO counterfactual. A trader reviews exceptions and tunes the all-in thresholds; nothing routes automatically from the report.",
-  "effort": "Small to medium: the hard part is capturing decision-time snapshots from the router or broker drop copy, not the report. A flag-and-review version is days of work; counterfactual scoring is the second iteration.",
-  "risk": "Hindsight bias is the trap: scoring skips with information unavailable at routing time manufactures guilt or innocence. Controls: freeze point-in-time fields at decision time, label missing fields as missing rather than backfilling, and keep a human as the judge of each exception class.",
-  "pitch": "Turn the end of trade-through protection into an audited advantage: every skipped quote priced, explained and reviewable before a PM or examiner asks."
+  "date": "2026-12-24",
+  "title": "Amendment-risk governor: predict which PM orders get cut mid-execution",
+  "problem": "Desks execute parent orders as if size and urgency were fixed, yet PMs amend or cancel a meaningful share mid-flight, often after price moves against the thesis. Completing the first 70% of an order that is about to be cut leaves the portfolio with the worst fills and a position nobody wants, while slow-walking every order surrenders alpha.",
+  "workflow": "Build a point-in-time model from the desk's own order history: features knowable at each child-order decision (price move since arrival versus PM limit or stop, elapsed time, percent filled, volatility regime, order size versus ADV, time of day) predict amendment or cancellation within the next 30 minutes. When predicted amendment risk crosses a threshold, the trader gets an alert with the top drivers and a suggested pace change; the PM is never auto-contacted and no order is auto-slowed in v1. Measure: fills avoided on orders later cut, arrival slippage on orders never amended, and alert precision reviewed weekly with PMs.",
+  "effort": "Medium: the data already exists in order-management history; the work is timestamp-clean feature construction and a simple calibrated model, not new market data. A shadow-mode alert log is a two-week prototype.",
+  "risk": "The model must not become a reason to disobey instructions: it advises pace, the trader and PM decide. Guard against leakage by using only information available before each decision, and against self-fulfilling slowdowns by scoring shadow alerts before any live pace changes.",
+  "pitch": "Stop finishing orders the PM is about to kill: price amendment risk into pacing and turn avoided bad fills into measurable basis points and PM trust."
  }
 }
