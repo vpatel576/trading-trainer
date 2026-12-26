@@ -1,6 +1,6 @@
 {
- "version": 5,
- "date": "2026-12-24",
+ "version": 7,
+ "date": "2026-12-26",
  "drills": [
   {
    "id": "d37",
@@ -8,9 +8,9 @@
    "c": "Arrival price measures total cost vs the decision moment; VWAP measures execution vs the day's average. A good VWAP fill can still be a bad trade if you waited.",
    "q": "You beat VWAP by 3bp but the stock ran 80bp between PM decision and your first fill. Head of trading asks how the trade went. Answer?",
    "o": [
-    "Great \u2014 beat VWAP",
-    "Poor \u2014 implementation shortfall vs arrival is ~77bp; VWAP hides the delay cost",
-    "Average \u2014 benchmarks cancel out",
+    "Great — beat VWAP",
+    "Poor — implementation shortfall vs arrival is ~77bp; VWAP hides the delay cost",
+    "Average — benchmarks cancel out",
     "Unknowable without close price"
    ],
    "a": 1,
@@ -22,7 +22,7 @@
    "c": "ETF liquidity is derived: creation/redemption lets market makers hedge in the basket, so an ETF can trade far more than its screen volume.",
    "q": "PM wants $8M of a bond ETF showing 40k shares/day screen volume. First move?",
    "o": [
-    "Decline \u2014 too illiquid",
+    "Decline — too illiquid",
     "RFQ to 3-4 market makers / APs; price will reflect basket liquidity, not screen volume",
     "Work a VWAP all week",
     "Buy the underlying bonds yourself"
@@ -36,8 +36,8 @@
    "c": "A natural cross (another institution on the other side) saves spread and impact for both. Block desks and crossing networks exist to find it without signaling.",
    "q": "600k shares to buy, 2M ADV, no urgency. A broker hints at a natural seller of 500k near midpoint. Take it?",
    "o": [
-    "No \u2014 always work algos",
-    "Yes, if price is at/inside spread and you can verify size \u2014 crossing saves impact both ways",
+    "No — always work algos",
+    "Yes, if price is at/inside spread and you can verify size — crossing saves impact both ways",
     "Only at a discount to last trade",
     "Only after finishing via VWAP"
    ],
@@ -47,7 +47,7 @@
   {
    "id": "d41",
    "t": "Microstructure",
-   "c": "Closing auctions concentrate liquidity \u2014 often 8-15% of daily volume \u2014 with a single clearing price, ideal for benchmarked flow but exposed to imbalance moves.",
+   "c": "Closing auctions concentrate liquidity — often 8-15% of daily volume — with a single clearing price, ideal for benchmarked flow but exposed to imbalance moves.",
    "q": "Index rebalance day, you must buy at the close benchmark. Main risk of putting 100% in the closing auction?",
    "o": [
     "No liquidity at close",
@@ -78,7 +78,7 @@
    "c": "Your commodities edge: basis, carry and physical constraints. In equities/FI the analogue is borrow cost, funding and settlement constraints pricing into derivatives.",
    "q": "An equity future trades rich to fair value. Which physical-market concept maps best?",
    "o": [
-    "Basis / carry \u2014 financing and borrow costs embedded in the forward price",
+    "Basis / carry — financing and borrow costs embedded in the forward price",
     "Crush margin",
     "Freight differential",
     "Quality premium"
@@ -325,6 +325,166 @@
    ],
    "a": 1,
    "e": "Net carry is financing minus dividend yield: 5.0% minus 1.4% = 3.6% annualized, times 60/360 is about 0.6%, so fair value is roughly 6,000 x 1.006 = 6,036. The future at 6,030 is about 6 points cheap to fair value despite standing 30 points over spot; the junior's trade shorts the cheap leg and pays away the basis. Financing and dividends do not cancel, and the sign in the last option is backwards: the futures buyer avoids funding the basket, which is worth more than the dividends forgone here. Dividend uncertainty argues for sizing care, not for reversing the sign. Head of trading line: basis is carry with a sign, and the sign is where the money leaks."
+  },
+  {
+   "id": "d59",
+   "t": "Market Structure",
+   "tier": 3,
+   "s": "Setup: a broker's 2027 routing proposal assumes that from January, tight-spread names quote in half-penny increments and the access-fee cap falls from 30 to 10 mils, so passive queue value rises and taking displayed liquidity gets cheaper. Its backtest credits your desk 1.4bp of annual savings from those two changes alone. Constraint: the regulator has exempted both the half-penny tick and the lower access-fee cap until the first business day of November 2027; until then the penny tick and the old cap remain for stocks at or above $1.",
+   "q": "How do you treat the proposal and its 1.4bp claim?",
+   "c": "Adopted is not operative: exempted tick and access-fee changes cannot be banked in a 2027 routing model until their November 2027 compliance date, however sound the eventual economics.",
+   "o": [
+    "Accept the model but haircut the savings by half, since partial-year implementation from January still captures most of the tick and fee benefit",
+    "Reject the economics outright, because a half-penny tick can never help a passive desk once queue priority is repriced in smaller increments",
+    "Reprice it on penny ticks and 30-mil access fees until November 2027, then phase in the new regime only from its actual compliance date",
+    "Accept it in full, because adoption of the rule package fixes the economics and exemptions only delay the paperwork, not market behavior"
+   ],
+   "a": 2,
+   "e": "The 1.4bp is dated, not just estimated: with both changes exempted to the first business day of November 2027, January-to-October executions still face penny quoting and access fees up to the old 30-mil cap, so a haircut still banks savings that cannot occur. Rejecting the economics forever overcorrects; a finer tick can improve price competition while also thinning displayed size and queue value, which is exactly what must be modeled for November. Adoption without operative compliance does not move matching-engine increments or fee schedules. Head of trading line: in market structure, the compliance date is part of the price."
+  },
+  {
+   "id": "d60",
+   "t": "AI in Trading",
+   "tier": 3,
+   "s": "Setup: your desk pilots a model that reads portfolio-manager messages and infers urgency, then lets inferred urgency move an order up the trader queue and raise its participation cap. In shadow mode it agrees with traders 88% of the time. Two months after PMs learn it exists, words like 'critical' and 'must finish' appear three times as often, inferred urgency inflates, and arrival slippage on genuinely time-sensitive orders worsens while overall fill speed improves.",
+   "q": "What is the right fix before any wider rollout?",
+   "c": "A model that allocates scarce desk attention from free text creates a signaling game: once senders know the scoring words, the feature measures advocacy, not urgency.",
+   "o": [
+    "Cap its influence, require structured urgency and deadline fields, and audit calibration by sender against realized alpha decay",
+    "Retrain monthly on the new message mix, because the model will learn that inflated language now means ordinary urgency and will self-correct",
+    "Hide the model's existence from PMs and keep the text score, since secrecy restores the honest language the shadow period measured",
+    "Expand it desk-wide quickly, because faster overall fills prove the queue is working even if a few urgent orders slip against arrival"
+   ],
+   "a": 0,
+   "e": "This is Goodhart's law with a chat window: urgency language is costless to inflate, so retraining chases a moving target that senders keep re-inflating, and secrecy is neither durable nor a governance basis for allocating attention. Faster average fills can coexist with worse outcomes on the orders where minutes actually price alpha. Structured fields force a costly, auditable claim (deadline, decay horizon, limit), sender-level calibration exposes chronic inflation, and capping influence keeps a text score from overriding trader judgment. Head of trading line: never let an unpriced adjective set your participation rate."
+  },
+  {
+   "id": "d61",
+   "t": "Microstructure",
+   "tier": 3,
+   "s": "Setup: you join the bid at $50.00 with 60,000 shares displayed ahead of you in a price-time priority book. The vendor dashboard shows sell market orders hitting the bid at 20,000 shares per minute and cancellations at the bid of 30,000 shares per minute, and forecasts your fill in about 1.2 minutes: 60,000 divided by 50,000 of combined queue depletion. Your order is 25,000 shares, non-urgent, and the name has been drifting lower on rising volume.",
+   "q": "Why is the 1.2-minute forecast not decision-grade, and what do you do?",
+   "c": "Only cancellations ahead of you advance your queue position, and the fills that finally reach you are conditional on sellers still wanting to hit the bid.",
+   "o": [
+    "It understates speed, because reserve and hidden orders ahead of you also deplete, so you should cross now before the queue clears without you",
+    "It mixes cancellations behind you with trades ahead of you and ignores adverse selection, so you haircut fill odds and cap passive size",
+    "It is sound arithmetic but the wrong benchmark, so you keep full size passive and judge the fill against the day's VWAP instead",
+    "It ignores odd-lot interest inside the spread, so you reprice one cent through the bid to jump the queue and secure the full fill"
+   ],
+   "a": 1,
+   "e": "Queue depletion is not queue advancement: cancellations behind your order do nothing for you, and the dashboard cannot split the 30,000 cancelled shares into ahead versus behind, so the denominator is invented. Worse, in a name drifting lower, the state of the world where 60,000 shares ahead actually trade through is disproportionately the state where sellers know something; your fill is adversely selected, not merely delayed. Hidden size ahead makes that worse, not better, and paying a cent through the bid to chase a non-urgent order in a falling name buys the toxicity outright. Head of trading line: a queue forecast that cannot locate the cancellations is a story, not a probability."
+  },
+  {
+   "id": "d62",
+   "t": "ETF Trading",
+   "tier": 3,
+   "s": "Setup: you must buy $12M of a sector ETF. One constituent, 9% of the basket, is halted pending news after falling 6% pre-halt; the rest of the basket is trading normally. The ETF screens at a 35bp premium to its intraday indicative value, which still carries the halted name at its last print. A market maker offers the full $12M at that screen price as a risk trade, and an authorized participant will create new shares only with cash-in-lieu for the halted name at a price it sets.",
+   "q": "What is the premium actually telling you, and which route do you favor?",
+   "c": "When a basket constituent is halted, indicative value is stale by construction; the ETF price becomes the price-discovery venue, and creation terms price the halt risk explicitly.",
+   "o": [
+    "The 35bp is mostly stale-value illusion; compare the risk price and cash-in-lieu creation terms against a halt-adjusted fair value",
+    "The 35bp is a genuine overcharge, so wait for the halt to lift and let arbitrage pull the ETF back to indicative value before buying",
+    "The premium proves demand is one-sided, so lift the screen immediately before other buyers push the ETF further from indicative value",
+    "Split the difference and work a midpoint peg, since midpoint of a stale indicative value and the screen is the fairest available price"
+   ],
+   "a": 0,
+   "e": "Indicative value marks 9% of the basket at a pre-news print, so some or all of the 35bp may be the market pricing the halted name below its last trade; the ETF is doing price discovery, not mispricing. Waiting assumes the halt resolves favorably and ignores the cost of being unfilled if it reopens higher or the sector runs. Lifting the screen without comparing the cash-in-lieu creation charge pays for halt risk twice if the AP prices it cheaper. A midpoint peg against a stale anchor manufactures precision. Adjust fair value for plausible halt outcomes, then make the risk desk and the AP compete for the halt risk. Head of trading line: a premium to a stale number is a question, not a verdict."
+  },
+  {
+   "id": "d63",
+   "t": "Algo Trading",
+   "tier": 2,
+   "s": "Setup: on the last trading day of the year, a shortened session with index-rebalance flow, you must buy 180,000 shares of a name averaging 1.5M shares a day over the trailing month. Your VWAP algo uses that trailing volume curve, which puts 12% of volume in the final half hour, and a 15% participation cap against expected daily volume. Year-end sessions in this name typically print 55% of a normal day's volume, with the closing auction alone taking about a quarter of the day.",
+   "q": "What schedule do you actually approve?",
+   "c": "A volume curve is a claim about a specific day: shortened, rebalance-heavy sessions compress total volume and concentrate it in the close, so trailing averages misstate both pace and footprint.",
+   "o": [
+    "Keep the trailing curve and cap, because a month of data is more reliable than a handful of prior year-end sessions for pacing",
+    "Raise participation to 25% all day, because thinner year-end volume means you must take a larger share to finish on schedule",
+    "Front-load half the order in the first hour, because the closing auction on rebalance day is where adverse selection concentrates",
+    "Rescale to expected year-end volume, cap participation against that smaller base, and reserve a deliberate slice for the close"
+   ],
+   "a": 3,
+   "e": "Do the arithmetic on the day you are actually trading: 55% of 1.5M is about 825,000 shares, so 180,000 is roughly 22% of the day, not 12%; a 15% cap against the trailing base lets the algo become the market while reporting itself compliant. Raising participation to 25% all day makes the footprint worse, and front-loading half in the first hour pays opening-auction noise to dodge a close that, for rebalance flow, is where natural counterparties concentrate. Rescaling the curve, capping against the smaller expected base, and pre-committing a closing slice sized to the auction's real share keeps pace, footprint and benchmark exposure honest. Head of trading line: participation is a ratio, and the denominator is today's volume, not last month's."
+  },
+  {
+   "id": "d64",
+   "t": "Market Structure",
+   "tier": 3,
+   "s": "Setup: Sunday 9:40 p.m. ET, in the new overnight session (9 p.m.-4 a.m., limit orders only, static 20% price bands, trades before midnight carry the next trade date, official close still set at 4 p.m.). Your PM wants to buy 250,000 shares before Asia reacts to weekend news. The issuer announced a symbol and CUSIP change effective Monday; a mandatory overnight corporate-action halt was disseminated at about 8:55 p.m., with resumption after the 9:30 a.m. opening auction. One overnight venue still shows a stale indicative quote near Friday's close.",
+   "q": "What do you tell the PM, and what order do you stage?",
+   "c": "A standardized corporate-action halt binds across overnight venues: the quiet window for updating symbols and share counts is now the halt itself, so price discovery is deferred to the morning auction, not available at a stale quote.",
+   "o": [
+    "Route a limit order to the venue still showing the quote, since the halt binds only the listing exchange and other overnight venues may trade any listed name",
+    "Place a pegged midpoint order overnight with a 20% band limit, since limit-only rules still permit pegs and the band protects you from a bad print",
+    "Stand down overnight, stage a limit for the 9:30 halt auction, and warn the PM that Monday's open, not tonight, is the first real price",
+    "Buy a proxy basket overnight to lock the exposure, then swap into the name at the open, since the halt affects only the single stock, not its peers"
+   ],
+   "a": 2,
+   "e": "Symbol, CUSIP, large-dividend, split and merger events now trigger a mandatory overnight halt precisely because the old overnight closure that let operations update security terms has shrunk to a one-hour pause; the halt is standardized, so shopping venues does not evade it, and a stale indicative quote is not executable liquidity. Pegged and market orders are not permitted overnight in any case, only limit orders inside the bands. A proxy basket is a real hedge only if the PM wants sector exposure overnight; it does not deliver the name, adds basis and unwind cost, and disguises a deferred decision as an executed one. Stage for the halt auction, size the limit to the news, and pre-agree how much of the 250,000 must print at the open versus work after. Head of trading line: when the market defers price discovery, your job is to price the deferral, not to pretend a stale quote is a fill."
+  },
+  {
+   "id": "d65",
+   "t": "Microstructure",
+   "tier": 3,
+   "s": "Setup: you must buy 100,000 shares; arrival mid is your benchmark and crossing now costs +5bp all-in. Two passive venues, measured on comparable orders: Venue A fills 70% at -2bp versus arrival mid, with -7bp one-minute markouts on fills; unfilled shares later cross at +9bp. Venue B fills 35% at -4bp, with -3bp markouts; unfilled shares later cross at +6bp. A colleague argues B is obviously better: better fills, cleaner markouts, less adverse selection.",
+   "q": "Which route has the lowest expected cost per share submitted?",
+   "c": "Markouts grade filled shares only; the desk pays for submitted shares, so fill probability and the cost of completing the unfilled remainder belong in the same expected-value calculation.",
+   "o": [
+    "Venue B, because -4bp fills with -3bp markouts beat -2bp fills with -7bp markouts, and unfilled shares can always cross later near arrival",
+    "Venue A, because 0.70(-2)+0.30(+9)=+1.3bp beats B at 0.35(-4)+0.65(+6)=+2.5bp and crossing now at +5bp, despite worse markouts",
+    "Cross now, because +5bp certain beats passive routes whose markouts prove the fills are adversely selected and whose remainders chase a moving price",
+    "Split evenly between A and B, because averaging -2bp and -4bp fills with 70% and 35% fill rates must land between the two and diversifies venue risk"
+   ],
+   "a": 1,
+   "e": "Do the per-submitted-share math. A: 0.70 x -2bp plus 0.30 x +9bp equals +1.3bp. B: 0.35 x -4bp plus 0.65 x +6bp equals +2.5bp. Crossing now is +5bp. B's fills are genuinely cleaner, but 65% of the order still has to be completed later, and that completion cost swamps the 2bp fill-quality edge; quoting markouts without fill rate is grading the survivors. Splitting does not create a new outcome, it averages toward about +1.9bp before any interaction effects, worse than A alone. The caveat that could flip it: if A's unfilled remainder cost rises above roughly +13bp, or its fill rate is inflated by small easy orders, B wins, so demand like-for-like cohorts. Head of trading line: never rank a venue on the shares it filled while ignoring the shares it handed back."
+  },
+  {
+   "id": "d66",
+   "t": "Algo Trading",
+   "tier": 3,
+   "s": "Setup: a 400,000-share buy, about 35% of daily volume, in a name where conditional block indications have leaked before. Your liquidity seeker can expose the order to six venues at once. Two venues firm up above 70% with negligible post-indication drift; four firm up below 25%, and after their indications the mid drifts +6bp against you within ten minutes whether or not you trade. Minimum quantity, firm-up deadline and exposure sequencing are all configurable. The PM is patient until the close but not beyond.",
+   "q": "How do you configure the seeker for the first hour?",
+   "c": "Exposure sequencing prices information: proven venues earn the first look, while low firm-up venues that leak are an expensive broadcast, not free optionality.",
+   "o": [
+    "Expose all six at once with a 25,000-share minimum, because parallel exposure maximizes fill probability and the minimum stops small clips harvesting the signal",
+    "Expose only the two proven venues all day with no minimum, because clean firm-up history makes leakage impossible and any size print beats working the lit book",
+    "Rotate venues every ten minutes in random order, because unpredictability prevents recipients from inferring side, size or urgency from repeated indications",
+    "Stage exposure: proven venues first with a meaningful minimum and short firm-up deadline, widen only on a pre-set clock if unfilled and drift stays contained"
+   ],
+   "a": 3,
+   "e": "A conditional indication hands each recipient a free option on your information. Blasting all six pays the +6bp drift tax from the four leaky venues immediately, in exchange for sub-25% firm-up odds; a 25,000-share minimum on a 400,000-share order does not stop that inference. Restricting to the two clean venues forever is safer but strands the order if their natural flow is absent today, and no minimum invites pinging. Random rotation still broadcasts to the leaky set, just in a shuffled order. Staged exposure sequences the information spend: proven venues first, meaningful minimum, short deadline, then widen on a clock you set in advance, conditional on realized drift, so breadth is bought only when the cheaper channels have failed. Head of trading line: widen the audience on evidence, never on hope."
+  },
+  {
+   "id": "d67",
+   "t": "ETF Trading",
+   "tier": 3,
+   "s": "Setup: an exchange-traded fund holding freight-linked futures will suspend creations and redemptions for four sessions because the underlying index will not be published; secondary trading continues. On day one the fund trades at a 170bp premium to last net asset value, while correlated futures proxies are up only 5bp since that valuation. Your PM wants $20M of exposure today, expects about 60bp of alpha over the four days, and can instead hold a proxy futures position costing 25bp all-in with about 15bp of tracking slippage versus the fund.",
+   "q": "What is the premium telling you, and which route wins?",
+   "c": "When creations are suspended, the arbitrage that pins price to value is switched off, so a premium to a roughly fair valuation is a toll, not a signal.",
+   "o": [
+    "Use the proxy or wait: paying 170bp for exposure worth about 60bp of expected alpha destroys value when creations resume and the premium can collapse",
+    "Buy the fund now, because a 170bp premium with creations suspended proves scarcity value that later buyers will also have to pay, protecting your exit price",
+    "Buy half now and half on resumption, because averaging a 170bp premium with a fair price halves the toll while keeping most of the expected alpha",
+    "Short the fund against the proxy, because a 170bp premium with no creation mechanism must converge within four sessions and the hedge removes market risk"
+   ],
+   "a": 0,
+   "e": "The proxy check says last net asset value is roughly fair, up about 5bp, so the 170bp is not stale-valuation noise; it is the price of immediacy while the creation arbitrage that normally caps premiums is suspended. Against 60bp of expected four-day alpha, paying 170bp is negative expected value before costs, and the premium can collapse the session creations resume, which is exactly when you would still be holding it. Halving the order still pays about 85bp of toll for 60bp of alpha. Shorting it is a convergence trade with borrow, squeeze and no guaranteed convergence date if the suspension extends, a different risk book than the PM asked for. The proxy costs about 40bp all-in including tracking slippage, inside the alpha budget, or wait and buy at a pinned price. Head of trading line: never pay a scarcity toll larger than the alpha it buys."
+  },
+  {
+   "id": "d68",
+   "t": "Block Negotiation",
+   "tier": 2,
+   "s": "Setup: you must buy 600,000 shares, about 8% of daily volume. A broker offers a guaranteed volume-weighted average price (VWAP) execution for a 3bp fee over VWAP. Your agency alternative has expected cost of +1bp versus VWAP with a 12bp standard deviation. The PM's actual benchmark is today's closing price, not VWAP, and the name typically prints 28% of volume in the closing auction. The PM dislikes variance and asks why you would not simply buy certainty.",
+   "q": "What do you recommend, and on what terms?",
+   "c": "A guarantee transfers variance around the guaranteed benchmark only; if that benchmark is not the PM's benchmark, you have bought certainty about the wrong number.",
+   "o": [
+    "Accept the guarantee, because 3bp for certainty beats an agency outcome that can land 12bp or more from VWAP on a bad day for this size",
+    "Reject any guarantee on principle, because agency execution at +1bp expected cost is cheaper and a broker offering certainty must be pricing in an edge",
+    "Counter on a close-based cap or a VWAP guarantee with a closing-auction slice, because VWAP certainty still leaves full VWAP-versus-close basis risk",
+    "Split the order: guarantee half at VWAP plus 3bp and work half agency, because halving variance at half the fee dominates either route alone here"
+   ],
+   "a": 2,
+   "e": "Price what is actually transferred. The guarantee removes dispersion around VWAP for 3bp versus +1bp expected agency cost, so about 2bp buys variance reduction, which can be worth it for a variance-averse PM. But the PM is graded against the close, and with 28% of volume in the closing auction, VWAP-versus-close basis on an 8%-of-volume day can dwarf the 12bp agency dispersion the guarantee removes. Accepting as offered buys certainty about the wrong number. Rejecting on principle ignores that certainty has real value. Splitting halves both the fee and the protection while leaving the basis mismatch untouched on the guaranteed half. Counter for the benchmark that matters: a cap versus close, or a guarantee structured with a deliberate closing slice. Head of trading line: before buying certainty, check whose benchmark it is certain about."
   }
  ],
  "missions": [
@@ -373,6 +533,52 @@
     "Can you name your worst venue by firm-up rate and post-indication drift from data, not anecdote?",
     "Which single setting change would you test first, and what metric would prove it worked within two weeks?"
    ]
+  },
+  {
+   "id": "m9",
+   "title": "Preparing the Router for the End of Trade-Through Protection",
+   "mins": 45,
+   "sections": [
+    [
+     "The dated facts",
+     "The trade-through and locked/crossed-quote rescissions were adopted December 18 and published December 23, effective June 21, 2027; the national best bid and offer survives, narrowed to automated quotations, and best-execution duty is unchanged. Write the one-page timeline your desk will actually trade against, including what remains binding until the effective date."
+    ],
+    [
+     "Shadow skip ledger",
+     "Design the pre-June shadow test: every time the proposed router would skip a better displayed quote for size, fees or fill probability, log the all-in comparison versus the national best bid and offer and what the skipped quote actually delivered. Define in advance the evidence bar that would justify live skips."
+    ],
+    [
+     "Broker interrogation",
+     "Draft five questions for each routing broker: how skip logic is parameterized, whether rebates are passed through or retained, how locked and crossed quotes will be handled, what changes in execution-quality reporting, and how the desk can audit a single skip fill by fill."
+    ]
+   ],
+   "checks": [
+    "Can you state what is still prohibited on June 20, 2027 and what changes the next day, without notes?",
+    "What shadow-ledger result would make you reject a broker's skip logic even after it becomes legal?"
+   ]
+  },
+  {
+   "id": "m10",
+   "title": "The Overnight Session Playbook: When 23/5 Helps and When It Traps",
+   "mins": 40,
+   "sections": [
+    [
+     "The new clock, precisely",
+     "Overnight exchange trading runs 9 p.m. to 4 a.m. ET, Sunday through Thursday nights, with a one-hour pause before it, limit orders only, static 20% price bands, trades before midnight carrying the next trade date, and the 4 p.m. closing auction still setting the official close. Write the one-page clock your desk trades against, including which order types and benchmarks do not exist overnight."
+    ],
+    [
+     "Halt and corporate-action map",
+     "Symbol and CUSIP changes, large dividends, splits, spin-offs and mergers now trigger mandatory overnight halts, disseminated before the session, resuming through the morning auction. Draft the checklist you run before staging any overnight order: corporate actions, halt status, band distance, borrow and locate status for shorts, and what the PM is told when the answer is stand down."
+    ],
+    [
+     "Use it or refuse it",
+     "Overnight volume is a small, concentrated share of the day, spreads are wider, and prints carry an extended-hours condition rather than setting last sale. Define in advance the narrow cases where overnight execution beats waiting for the open: genuine news with a priced limit, small size against visible depth, proxy-hedge completion. Define the refusal cases just as sharply, with the basis-point evidence you would need to change your mind."
+    ]
+   ],
+   "checks": [
+    "A name is under a mandatory corporate-action halt at 9:40 p.m. and a venue shows a stale quote: what exactly do you stage, and for when?",
+    "What overnight fill quality, measured how, would justify routing institutional size there routinely rather than exceptionally?"
+   ]
   }
  ],
  "cards": [
@@ -417,15 +623,69 @@
    "n": "Conditional liquidity-seeking leakage controls",
    "f": "A liquidity seeker will expose your 400,000-share buy as conditional indications to six block venues. Name the four configuration levers that price information leakage against fill probability, and what historical evidence should set each one.",
    "b": "Levers: minimum quantity (meaningful size, set by where natural counterparties actually print), exposure breadth and staggering (proven venues first, cap aggregate exposed size), firm-up window length (short, because the counterparty holds a free option while you wait), and venue tiering by measured firm-up rate plus post-indication price drift and fill markouts. Desk implication: conditionals print nothing but still leak side, size and urgency; venues that rarely firm up while prices drift against you are charging you information for no liquidity."
+  },
+  {
+   "id": "c73",
+   "t": "Microstructure",
+   "n": "Queue advancement versus queue depletion",
+   "f": "You are 60k shares back in a price-time bid queue. Trades hit the bid at 20k/min and cancellations at the bid run 30k/min. A dashboard forecasts your fill in 1.2 minutes. Name the two distinct errors in that forecast and the desk adjustment each one forces.",
+   "b": "First, only cancellations ahead of you advance your position; cancellations behind you are irrelevant, and aggregate cancel data cannot split ahead from behind, so the depletion denominator is overstated by an unknown amount. Second, fills are conditional: the path where 60k ahead trades through is biased toward informed selling, so arrival of your fill carries adverse-selection information, priced by short-horizon markouts. Adjustment: haircut fill probability rather than trusting the clock, cap passive size in falling names, and judge the route on markout plus opportunity cost on the unfilled balance, not fill speed."
+  },
+  {
+   "id": "c74",
+   "t": "Algo Trading",
+   "n": "Conditional exposure as a priced option",
+   "f": "A liquidity seeker can expose your 400k-share buy as a conditional indication to six venues. Two firm up over 70% with clean markouts; four firm up under 25% with adverse drift after indications. State the configuration principle and the three settings that implement it.",
+   "b": "A conditional indication grants each recipient a free look at side, size and urgency: treat exposure as selling information and charge for it. Settings: tier venues by measured firm-up rate and post-indication drift, exposing proven venues first in staggered waves; set a meaningful minimum quantity so pinging with small clips cannot harvest the signal; impose a short firm-up deadline and cap aggregate exposed size so no recipient holds the option long or sees more than the desk intends. Unprinted does not mean unobserved."
+  },
+  {
+   "id": "c75",
+   "t": "Microstructure",
+   "n": "Expected cost per submitted share",
+   "f": "Venue A fills 70% of your passive buy at -2bp versus arrival, remainder crosses at +9bp. Venue B fills 35% at -4bp, remainder crosses at +6bp. B has cleaner markouts. Which venue is cheaper per share submitted, and what single change flips the answer?",
+   "b": "A: 0.70(-2)+0.30(9)=+1.3bp. B: 0.35(-4)+0.65(6)=+2.5bp. A wins despite worse markouts because markouts grade only filled shares while the desk pays completion cost on the unfilled remainder. It flips if A's remainder cost rises above roughly +13bp, or if A's fill rate comes from easier, smaller orders than B's cohort. Rank venues on submitted shares, like-for-like."
+  },
+  {
+   "id": "c76",
+   "t": "ETF Trading",
+   "n": "Creation suspension premium toll",
+   "f": "Creations and redemptions in a fund are suspended for four sessions; secondary trading continues at a 170bp premium while proxies say valuation is roughly fair. Expected alpha from holding it is 60bp. State the decision rule and the two acceptable routes.",
+   "b": "With creations off, the arbitrage pinning price to value is disabled, so the premium is a toll for immediacy that can collapse when creations resume. Rule: never pay a premium toll larger than the alpha or hedging value it buys; 170bp against 60bp fails. Acceptable routes: hold a proxy hedge whose all-in cost plus tracking slippage fits the alpha budget, or wait for creations to resume and buy at a pinned price. Shorting the premium is a separate convergence trade, not exposure delivery."
   }
  ],
  "aiIdea": {
-  "date": "2026-12-24",
-  "title": "Amendment-risk governor: predict which PM orders get cut mid-execution",
-  "problem": "Desks execute parent orders as if size and urgency were fixed, yet PMs amend or cancel a meaningful share mid-flight, often after price moves against the thesis. Completing the first 70% of an order that is about to be cut leaves the portfolio with the worst fills and a position nobody wants, while slow-walking every order surrenders alpha.",
-  "workflow": "Build a point-in-time model from the desk's own order history: features knowable at each child-order decision (price move since arrival versus PM limit or stop, elapsed time, percent filled, volatility regime, order size versus ADV, time of day) predict amendment or cancellation within the next 30 minutes. When predicted amendment risk crosses a threshold, the trader gets an alert with the top drivers and a suggested pace change; the PM is never auto-contacted and no order is auto-slowed in v1. Measure: fills avoided on orders later cut, arrival slippage on orders never amended, and alert precision reviewed weekly with PMs.",
-  "effort": "Medium: the data already exists in order-management history; the work is timestamp-clean feature construction and a simple calibrated model, not new market data. A shadow-mode alert log is a two-week prototype.",
-  "risk": "The model must not become a reason to disobey instructions: it advises pace, the trader and PM decide. Guard against leakage by using only information available before each decision, and against self-fulfilling slowdowns by scoring shadow alerts before any live pace changes.",
-  "pitch": "Stop finishing orders the PM is about to kill: price amendment risk into pacing and turn avoided bad fills into measurable basis points and PM trust."
+  "date": "2026-12-26",
+  "title": "Toxicity weather forecast: flip passive to aggressive 60 seconds before fills turn adverse",
+  "problem": "Passive execution is usually set by a static schedule, yet adverse selection arrives in regimes: for minutes at a time, spread, depth, cancel imbalance and odd-lot pressure signal that the next passive fills will be run over, then the regime passes. A static posture pays full toxicity in bad regimes and crosses needlessly in calm ones, and venue markout reports only reveal the pattern after the day is done.",
+  "workflow": "Train a short-horizon regime classifier on the desk's own order and quote history: cancel-to-trade ratios, depth replenishment speed, quote fading after your child orders post, odd-lot imbalance inside the spread, and cross-venue lead-lag in the seconds before mid-price moves. Output is a toxicity probability 30 to 90 seconds ahead, wired to one decision only: stay passive, shrink child size, or cross now. Run it in shadow first, scoring predicted-toxic minutes against realized signed markouts and completion cost per submitted share, then A/B it on comparable orders with a pre-registered basis-point bar.",
+  "effort": "Medium: the features live in data the desk already licenses or generates, and the model can start as a transparent scoring rule before any machine learning. The hard part is honest labeling: markout horizon matched to the flip decision, like-for-like order cohorts, and no leakage from information stamped after the prediction.",
+  "risk": "Regime signals decay as counterparties adapt, and flipping aggressive on a false alarm pays the spread for nothing, so cap flip frequency, require the forecast to beat a static baseline in shadow before it touches a live order, and report forecast-versus-markout weekly so the desk sees decay in basis points, not in a vendor slide.",
+  "pitch": "Stop discovering toxic minutes in tomorrow's markout report: forecast them a minute ahead and buy the spread only when staying passive is about to cost more."
+ },
+ "brief": {
+  "week": "2026-12-25",
+  "title": "What changed this week — market structure",
+  "items": [
+   {
+    "h": "Trade-through rescission is final, effective June 21, 2027",
+    "b": "The regulator adopted rescission of the trade-through rule and the locked/crossed-quote restriction on December 18 and published the final rule December 23, fixing effectiveness 180 days later, on June 21, 2027. Until that date the old order-protection duty still binds routing. Desk takeaway: sequence router changes to the effective date and use the window to build shadow evidence, not live skips."
+   },
+   {
+    "h": "The benchmark survives, narrowed",
+    "b": "The national best bid and offer remains the reference for execution-quality reporting and best-execution assessment, but only automated, immediately executable quotations count toward it. Best-execution duty itself is unchanged. Desk takeaway: after June, displayed price stops being a legal trump card and becomes one input in a documented all-in comparison your desk must be able to defend."
+   },
+   {
+    "h": "Tick and access-fee changes wait until November 2027",
+    "b": "The half-penny quoting increment for tight-spread names and the lower access-fee cap remain exempted until the first business day of November 2027, so penny ticks and the old fee cap govern most of next year. Desk takeaway: reject any 2027 routing or queue-value model that banks those savings early; reprice proposals on the regime actually in force."
+   },
+   {
+    "h": "Audit-trail costs land on executing brokers",
+    "b": "A mid-December filing set a historical audit-trail assessment of $0.000021 per executed equivalent share, with first invoices in February 2027, while a separate proposal would move audit-trail governance and funding under direct regulator control, comments due in late January. Desk takeaway: expect brokers to surface these costs in commission and routing discussions; ask explicitly where they sit in any all-in price."
+   },
+   {
+    "h": "Overnight sessions: open, still thin",
+    "b": "Exchange overnight trading began December 6, but extended-hours volume remains a small, concentrated share of the day, with limit-only orders and wide price bands. Desk takeaway: treat overnight prints as information and an occasional liquidity pocket, not as a substitute for core-hours execution of institutional size."
+   }
+  ]
  }
 }
